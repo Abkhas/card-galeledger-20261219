@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>THE GALE LEDGER — 3-lane card battler</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Verdana,Geneva,sans-serif}
+body{background:#123a4d;display:flex;align-items:center;justify-content:center;min-height:100vh}
+#stage{width:1024px;height:640px;background:linear-gradient(180deg,#bfeaf2,#eaf7e9 55%,#fff3d6);color:#17323f;overflow:hidden;position:relative;border:6px solid #17323f}
+.headline{background:#e63b2e;color:#fff;font-weight:900;font-size:25px;text-align:center;padding:7px;letter-spacing:.5px}
+.layout{display:grid;grid-template-columns:152px 1fr 212px;gap:8px;padding:8px;height:584px}
+.rail{display:flex;flex-direction:column;gap:5px;min-height:0;overflow:hidden}
+.res{background:#fff;border:3px solid #17323f;border-radius:12px;padding:4px 10px;display:flex;justify-content:space-between;align-items:center}
+.res label{font-size:12px;font-weight:900}.res b{font-size:29px}.res small{font-size:15px}
+.res.volt b{color:#d97706}.res.coin b{color:#b45309}.res.ward b{color:#2563eb}.res.chain{background:#17323f;color:#ffd23f}
+.deckbox,.relics,.contract,.log{background:#ffffffcc;border:2px solid #17323f;border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.45}
+.deckbox b{font-size:19px}.backs{font-size:19px;letter-spacing:2px;color:#0e9aa7}
+.relics label,.contract label,.intent label,.options label{display:block;font-size:11px;font-weight:900;letter-spacing:.6px;margin-bottom:3px}
+.relics span{display:block;font-size:12px;font-weight:700}
+.myhp{margin-top:auto;background:#2e9e4f;color:#fff;border:3px solid #17323f;border-radius:12px;padding:6px 10px;font-weight:900}
+.myhp b{font-size:29px}
+.center{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.rival{display:flex;gap:10px;align-items:center;background:#fff;border:3px solid #17323f;border-radius:14px;padding:6px 12px}
+.portrait{font-size:38px;background:#ffd23f;border:3px solid #17323f;border-radius:50%;width:52px;height:52px;text-align:center;line-height:48px}
+.rival-main{flex:1}.rival-main b{font-size:25px}.rival-main small{display:block;font-weight:700;color:#476}
+.hpbar{height:14px;background:#f3c1bb;border:2px solid #17323f;border-radius:8px;margin-top:4px}.hpbar i{display:block;height:100%;background:#e63b2e;border-radius:6px}
+.rival-hp{font-size:36px;font-weight:900;color:#e63b2e}.rival-hp small{font-size:14px;color:#17323f}
+.rival-ward{font-size:22px;font-weight:900;color:#2563eb}
+.lanes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.lane{background:#ffffff99;border:3px dashed #5b8296;border-radius:14px;padding:6px}
+.lane-head{font-weight:900;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.lane-head small{font-size:10px;color:#476;font-weight:700}
+.incoming{background:#e63b2e;color:#fff;border-radius:8px;padding:2px 7px;font-size:13px}
+.slot{height:44px;border-radius:10px;display:flex;align-items:center;gap:8px;padding:6px 10px;margin-top:5px}
+.slot.empty{border:2px dashed #9db8c4;color:#6b8a99;font-size:12px;justify-content:center}
+.slot.filled{background:var(--soft);border:3px solid var(--suit)}
+.slot.theirs{background:#ffe1de}
+.slot-shape{font-size:30px;color:var(--suit)}.slot-main{flex:1}.slot-main b{font-size:14px;display:block}.slot-main small{font-weight:700}
+.slot-atk{font-size:32px;font-weight:900}
+.vs{text-align:center;font-size:15px;line-height:1;margin-top:3px}
+.chainstrip{background:#17323f;color:#fff;border-radius:10px;padding:6px 12px;font-size:18px;font-weight:700;text-align:center}
+.chainstrip b{color:#ffd23f;font-size:27px}.chainstrip small{font-size:12px;color:#bfeaf2}
+.hand{display:flex;gap:8px;justify-content:center;margin-top:auto}
+.handwrap{position:relative;cursor:pointer;transition:transform .15s}
+.handwrap:hover,.handwrap.sel{transform:translateY(-10px)}
+.handwrap.sel .card{outline:4px solid #ffd23f}
+.key{position:absolute;top:-8px;left:-6px;background:#17323f;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;font-weight:900;font-size:13px;line-height:22px}
+.card{width:98px;height:104px;background:linear-gradient(180deg,var(--soft),#fff);border:4px solid var(--suit);border-radius:14px;padding:6px;display:flex;flex-direction:column;box-shadow:0 4px 0 #17323f55}
+.card.big{width:128px;height:182px}
+.card-top{display:flex;justify-content:space-between;font-weight:900}.cost{color:#d97706}.suit{color:var(--suit);font-size:20px}
+.card-atk{font-size:38px;font-weight:900;text-align:center;line-height:1;color:var(--suit)}
+.card.big .card-atk{font-size:66px}
+.card-name{font-weight:900;font-size:13px;text-align:center;flex:1}
+.card-foot{display:flex;justify-content:space-between;font-size:11px;font-weight:900}
+.intent{background:#fff;border:3px solid #e63b2e;border-radius:12px;padding:7px}
+.intent-row{display:flex;gap:7px;align-items:center;padding:4px 0;border-top:1px solid #eee;font-size:13px}
+.intent-row span{background:#17323f;color:#fff;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:900}
+.intent-row.next b{color:#e63b2e;font-size:15px}
+.options{background:#ffffffcc;border:2px solid #17323f;border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:7px;align-items:center;text-align:left;background:#fff;border:3px solid #17323f;border-radius:11px;padding:4px 6px;cursor:pointer}
+.opt:disabled{opacity:.45}.opt-n{background:#ffd23f;border:2px solid #17323f;border-radius:50%;width:28px;height:28px;text-align:center;font-weight:900;line-height:25px;flex:none}
+.opt-main{flex:1}.opt-main b{font-size:14px;display:block}.opt-main small{font-size:11px;font-weight:700;color:#476}
+.opt-cost{font-weight:900;color:#d97706;font-size:13px;white-space:nowrap}
+.endturn{background:#e63b2e;color:#fff;border:3px solid #17323f;border-radius:12px;padding:6px;font-size:18px;font-weight:900;cursor:pointer}
+.endturn small{display:block;font-size:11px}
+.log{font-size:11px}
+.scene{height:640px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+.title-suits{font-size:44px;letter-spacing:18px}
+.scene h1{font-size:84px;line-height:.95;letter-spacing:2px;color:#17323f;text-shadow:4px 4px 0 #ffd23f}
+.end-scene.win h1{color:#1c7a38}.end-scene.lose h1{color:#c22e22}
+.tag{background:#e63b2e;color:#fff;font-weight:900;font-size:23px;padding:8px 18px;border-radius:12px}
+.sub{font-size:18px;font-weight:700}
+.title-cards{display:flex;gap:14px}
+.play{background:#17323f;color:#ffd23f;font-size:25px;font-weight:900;border:4px solid #ffd23f;border-radius:16px;padding:12px 30px;cursor:pointer}
+.counts{font-weight:900;font-size:16px}
+</style></head><body><div id="stage"></div>
+<script type="module" src="src/main.js"></script></body></html>
